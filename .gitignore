@@ -1,4 +1,5 @@
-target/
 Dockerfile
-service/
-solve/
+flag.txt
+requirements.txt
+target/
+__pycache__/

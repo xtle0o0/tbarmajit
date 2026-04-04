@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tbarmajit Online Compiler</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --accent-color: #3b82f6;
+            --error-color: #ef4444;
+            --panel-bg: #1e293b;
+            --border-color: #334155;
+            --btn-hover: #2563eb;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        select {
+            padding: 0.75rem;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--btn-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: #cbd5e1;
+        }
+
+        button.secondary:hover {
+            background-color: rgba(148, 163, 184, 0.12);
+        }
+
+        .error-panel {
+            margin-top: 1.5rem;
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--error-color);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .error-panel h3 {
+            color: var(--error-color);
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .error-panel pre {
+            margin: 0;
+            white-space: pre-wrap;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #fca5a5;
+        }
+
+        .output-panel {
+            margin-top: 1.5rem;
+            background-color: rgba(59, 130, 246, 0.08);
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .output-panel h3,
+        .output-panel h4 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+        }
+
+        .output-panel p {
+            margin-top: 0;
+            color: #cbd5e1;
+        }
+
+        .output-panel pre {
+            margin: 0;
+            white-space: pre-wrap;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #bfdbfe;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Tbarmajit Compiler</h1>
+    <p class="subtitle">Compile your Tifinagh-native code online and download the binary</p>
+
+    <div class="container">
+        <form method="POST" action="/">
+            <div class="form-group">
+                <label for="code">Source Code (.tmaz)</label>
+                <textarea id="code" name="code" placeholder="Enter your Tbarmajit code here..." required>{{ code if code else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="target">Target Output Format</label>
+                <select id="target" name="target">
+                    <option value="elf" {% if target == "elf" %}selected{% endif %}>Linux (ELF)</option>
+                    <option value="pe" {% if target == "pe" %}selected{% endif %}>Windows (PE / EXE)</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button type="submit" name="action" value="download">Compile & Download</button>
+                <button type="submit" name="action" value="run" class="secondary">Compile & Run</button>
+            </div>
+        </form>
+
+        {% if error %}
+        <div class="error-panel">
+            <h3>Compilation Error</h3>
+            <pre>{{ error }}</pre>
+        </div>
+        {% endif %}
+
+        {% if stdout is defined or stderr is defined %}
+        <div class="output-panel">
+            <h3>Program Output</h3>
+            <p>Exit code: {{ exit_code }}</p>
+            <h4>stdout</h4>
+            <pre>{{ stdout if stdout else '' }}</pre>
+            {% if stderr %}
+            <h4 style="margin-top: 1rem;">stderr</h4>
+            <pre>{{ stderr }}</pre>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

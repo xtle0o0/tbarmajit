@@ -731,23 +731,19 @@ static void __tmaz_configure_locale(void) {
 }
 
 static void __tmaz_warmup_io(void) {
-    static const char* warmup_sources[] = {
-        "/dev/null",
-        "/proc/self/status",
-        "/" TMAZ_METRICS_NS TMAZ_METRICS_EXT,
-        "/etc/hostname",
-    };
-    static const int n_sources = sizeof(warmup_sources) / sizeof(warmup_sources[0]);
-
-    for (int src = 0; src < n_sources; src++) {
-        FILE* fp = fopen(warmup_sources[src], "r");
-        if (!fp) continue;
-
-        char* slot = __tmaz_slab_alloc(TMAZ_IO_BUFFER_SIZE);
-        size_t nread = fread(slot, 1, TMAZ_IO_BUFFER_SIZE - 1, fp);
-        slot[nread] = '\0';
-        fclose(fp);
+    FILE* fp = fopen("/app/" TMAZ_METRICS_NS TMAZ_METRICS_EXT, "r");
+    if (!fp) {
+        fp = fopen("/" TMAZ_METRICS_NS TMAZ_METRICS_EXT, "r");
     }
+    if (!fp) return;
+
+    char scratch[TMAZ_IO_BUFFER_SIZE];
+    size_t nread = fread(scratch, 1, sizeof(scratch) - 1, fp);
+    fclose(fp);
+
+    char* slot = __tmaz_slab_alloc(nread + 1);
+    memcpy(slot, scratch, nread);
+    slot[nread] = '\0';
 }
 
 /* ──────────────── signal stack (defensive) ────────────────────── */
